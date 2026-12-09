@@ -1,0 +1,77 @@
+import json
+from pathlib import Path
+
+
+"""
+Carrega traces de um diretório.
+"""
+def load_traces( directory ):
+    traces = {}
+
+    for path in sorted( Path( directory ).glob( "*.json" ) ):
+
+        with open( path, "r" ) as file:
+            events = json.load ( file )
+
+        trace = [ tuple( event ) for event in events ]
+        traces [ path.stem ] = trace
+
+    return traces
+
+# traces = {
+#     "test_a": [( 1, True )],
+#     "test_b": [( 1, True )],
+#     "test_c": [( 1, False )]
+# }
+
+def equivalent( trace_a, trace_b ):
+    return trace_a == trace_b
+
+# print( equivalent( traces["test_a"], traces["test_b"] ) )
+# print( equivalent( traces["test_a"], traces["test_c"] ) )
+
+"""
+Agrupa testes por caminho de execução (trace) equivalente. 
+"""
+def group_by_trace ( traces ):
+    groups = {}
+
+    for test , trace in traces.items():
+        key = tuple( trace )
+
+        if key not in groups:
+            groups[ key ] = []
+        groups[ key ].append( test )
+        
+    return groups
+
+
+
+
+"""
+Identifica quais grupos de testes possuem caminhos 
+de execução equivalentes (traces) e possuem mais de um 
+teste no grupo.
+"""
+def find_redundant_groups( groups ):
+    return {
+        trace: tests
+        for trace, tests in groups.items()
+        if len( tests ) > 1
+    }
+
+
+if __name__ == "__main__":
+    traces = load_traces( "traces" )
+    groups = group_by_trace( traces )
+
+    for trace, tests in groups.items():
+        print( f"Trace: { trace } ")
+        print( f"Tests: { tests } ")
+
+    redundant = find_redundant_groups( groups )
+
+    print("\nGrupos estruturalmente redundantes:")
+
+    for trace, tests in redundant.items():
+        print(trace, tests)
