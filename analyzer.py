@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-
+from metrics import calculate_metrics
 
 """
 Carrega traces de um diretório.
@@ -75,3 +75,21 @@ if __name__ == "__main__":
 
     for trace, tests in redundant.items():
         print(trace, tests)
+
+
+    #Metrics
+    metrics = calculate_metrics( groups )
+
+    print("\nMétricas da suite de testes:")
+
+    print("Total de testes:", metrics["total_tests"])
+    print("Traces distintos:", metrics["unique_traces"])
+    print("Grupos redundantes:", metrics["redundant_groups"])
+    print("Testes exedentes:", metrics["excess_tests"])
+
+    ratio = metrics["redundancy_ratio"]
+
+    if ratio is not None:
+        print(f"Redundância estrutural: {ratio:.2%}" )
+    else:
+        print("Redundância estrutural: N/A")
