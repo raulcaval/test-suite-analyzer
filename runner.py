@@ -2,6 +2,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+import argparse
 
 ANALISIS = "dynapytHooks.branch_analysis.BranchAnalysis"
 OUTPUT_DIR = Path( "traces" )
@@ -40,13 +41,22 @@ def run_test( test_path ):
     return output
 
 if __name__ == "__main__":
-    tests = [
-        "tests/test_a.py",
-        "tests/test_b.py",
-        "tests/test_c.py"
-    ]
 
-    for test in tests:
+    # tests = [
+    #     "tests/test_a.py",
+    #     "tests/test_b.py",
+    #     "tests/test_c.py",
+    #     "tests/test_d.py"
+    # ]
+    
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "tests",
+        nargs="+",
+        help="Arquivos de teste que serão analisados"
+    )
+    args = parser.parse_args()
+    for test in args.tests:
         print( f"Executando: { test }", flush = True )
         run_test( test )
         
