@@ -7,11 +7,11 @@ import argparse
 ANALISIS = "dynapytHooks.branch_analysis.BranchAnalysis"
 OUTPUT_DIR = Path( "traces" )
 
-def run_test( test_path ): 
+def run_test( test_path, output_dir ): 
     test_path = Path( test_path )
 
-    OUTPUT_DIR.mkdir( exist_ok = True )
-    output = OUTPUT_DIR / f"{ test_path.stem }.json"
+    # OUTPUT_DIR.mkdir( exist_ok = True )
+    output = output_dir / f"{test_path.stem}.json"
 
     # evita executar traces de execuções anteriores.
     output.unlink(missing_ok=True)
@@ -29,11 +29,23 @@ def run_test( test_path ):
         ANALISIS
      ]
 
-    subprocess.run(
-        command,
-        env = env,
-        check = True
-    )
+    try:
+        subprocess.run(
+            command,
+            env=env,
+            check=True
+        )
+
+    except subprocess.CalledProcessError:
+        failed_dir = output_dir / "failed"
+        failed_dir.mkdir(exist_ok=True)
+
+        if output.exists():
+            output.rename(failed_dir / output.name)
+
+        raise
+
+
 
     if not output.exists():
         raise RuntimeError( f"Trace não gerado: { test_path }" )
@@ -54,9 +66,25 @@ if __name__ == "__main__":
         "tests",
         nargs="+",
         help="Arquivos de teste que serão analisados"
+        
     )
+    parser.add_argument(
+    "--output-dir",
+    type=Path,
+    required=True,
+    help="Diretório de saída dos traces"
+)
     args = parser.parse_args()
+    args.output_dir.mkdir(parents=True, exist_ok=False)
+
     for test in args.tests:
-        print( f"Executando: { test }", flush = True )
-        run_test( test )
+        print(f"Executando: {test}", flush=True)
+        run_test(test, args.output_dir)
+
+    (args.output_dir / ".complete").touch()
+    
+
+    # for test in args.tests:
+    #     print( f"Executando: { test }", flush = True )
+    #     run_test( test )
         

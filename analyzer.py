@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from metrics import calculate_metrics
+import argparse
 
 """
 Carrega traces de um diretório.
@@ -45,9 +46,6 @@ def group_by_trace ( traces ):
         
     return groups
 
-
-
-
 """
 Identifica quais grupos de testes possuem caminhos 
 de execução equivalentes (traces) e possuem mais de um 
@@ -62,7 +60,22 @@ def find_redundant_groups( groups ):
 
 
 if __name__ == "__main__":
-    traces = load_traces( "traces" )
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--traces-dir",
+        default="traces"
+    )
+    args = parser.parse_args()
+
+
+    directory = Path( args.traces_dir )
+
+    if not ( directory / ".complete" ).is_file():
+        parser.error( "A execução da suíte não foi concluída." )
+
+    traces = load_traces( directory )
+
     groups = group_by_trace( traces )
 
     for trace, tests in groups.items():
@@ -81,7 +94,6 @@ if __name__ == "__main__":
     metrics = calculate_metrics( groups )
 
     print("\nMétricas da suite de testes:")
-
     print("Total de testes:", metrics["total_tests"])
     print("Traces distintos:", metrics["unique_traces"])
     print("Grupos redundantes:", metrics["redundant_groups"])

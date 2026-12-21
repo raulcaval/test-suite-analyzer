@@ -9,7 +9,7 @@ class BranchAnalysis( BaseAnalysis ):
         self.trace = []
 
     def enter_control_flow( self, dyn_ast, iid, cond_value ):
-        event = ( iid, bool( cond_value ) )
+        event = (str(dyn_ast), iid, bool(cond_value))
         self.trace.append( event )
 
     def end_execution( self ):

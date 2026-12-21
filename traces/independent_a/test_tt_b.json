@@ -1,0 +1,12 @@
+[
+    [
+        "/home/raulasc/code-workspace/test-suite-analizer/benchmarks/independent/target_instrumented.py.orig",
+        1,
+        true
+    ],
+    [
+        "/home/raulasc/code-workspace/test-suite-analizer/benchmarks/independent/target_instrumented.py.orig",
+        2,
+        true
+    ]
+]
